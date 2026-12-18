@@ -5,7 +5,7 @@ title Build Snake Cute siya Installer
 
 echo.
 echo [1/2] Building standalone game...
-py -3.13 -m PyInstaller --clean --noconfirm --windowed ^
+py -3.13 -m PyInstaller --clean --onefile --noconfirm --windowed ^
     --name "Snake Cute siya" ^
     --icon "icon.ico" ^
     --add-data "ui.ttf;." ^
