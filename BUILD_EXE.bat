@@ -11,6 +11,7 @@ py -3.13 -m PyInstaller --clean --onefile --noconfirm --windowed ^
     --add-data "ui.ttf;." ^
     --add-data "ui-ital.ttf;." ^
     --add-data "*.ogg;." ^
+    --add-data "*.mp4;." ^
     --add-data "icon.ico;." ^
     main.py
 

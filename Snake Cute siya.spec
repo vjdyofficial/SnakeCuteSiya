@@ -5,7 +5,7 @@ a = Analysis(
     ['main.py'],
     pathex=[],
     binaries=[],
-    datas=[('ui.ttf', '.'), ('ui-ital.ttf', '.'), ('*.ogg', '.'), ('icon.ico', '.')],
+    datas=[('ui.ttf', '.'), ('ui-ital.ttf', '.'), ('*.ogg', '.'), ('*.mp4', '.'), ('icon.ico', '.')],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},

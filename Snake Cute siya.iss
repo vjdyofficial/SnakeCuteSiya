@@ -1,6 +1,6 @@
 ; Snake Cute siya - per-user installer (no administrator prompt)
 #define MyAppName "Snake Cute Siya"
-#define MyAppVersion "26.12.23.1"
+#define MyAppVersion "26.12.23.2"
 #define MyAppPublisher "VJDY Official Pictures"
 #define MyAppExeName "Snake Cute Siya.exe"
 

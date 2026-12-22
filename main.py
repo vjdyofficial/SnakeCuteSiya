@@ -3,12 +3,13 @@
 Snake Cute siya  -  smooth, Google-style snake with a customizable grid.
 Developed by Vinscent Joshua Dy-Cok
 
-Requires:  pip install pygame   (pygame 2.x)
+Requires:  pip install pygame ffpyplayer   (Python 3.13 compatible packages)
 Run:       python main.py
 
 Controls
   Arrow keys / WASD   steer             P / Space   pause
   Esc                 pause / go back   F11 or Alt+Enter   full screen
+  Enter / Space / Esc / click           skip startup intro
   F3                  show resolution / FPS
   Mouse               menus and sliders (drag the sliders in Settings)
 
@@ -63,6 +64,7 @@ MENU_MUSIC_FILE = "menu.ogg"      # loops on the menu screens; silent if missing
 INGAME_MUSIC_FILE = "ingame.ogg"  # loops while playing Quick Play; silent if missing
 CHALLENGE_MUSIC_FILE = "challenge.ogg"  # loops in Challenge mode; falls back to ingame.ogg
 OVER_MUSIC_FILE = "over.ogg"      # plays once on the game over screen; silent if missing
+INTRO_VIDEO_FILE = "INTRO_1XSCALE.mp4"  # optional startup intro, played before the main menu
 SETTINGS_TABS = ["GAME", "SOUND", "VIDEO"]
 TAB_KEYS = [["cols", "rows", "speed", "powerups", "hue", "sat", "light", "food", "food_hue"],
             ["music", "sfx"], ["fullscreen", "quality", "show_info", "floor_hue", "floor_sat", "floor_light"]]
@@ -1066,7 +1068,88 @@ class Game:
         rng = random.Random(5)               # x as a fraction of the window width
         self.bubbles = [(rng.random(), rng.uniform(16, 60), rng.uniform(8, 28),
                          rng.random(), rng.uniform(0, 360)) for _ in range(22)]
+        self.play_intro()
         self.open_main()
+
+    def play_intro(self):
+        """Play the optional startup video fullscreen, including its audio."""
+        video_path = find_asset([INTRO_VIDEO_FILE], subdirs=("", "assets", "video", "videos"))
+        if not video_path:
+            return
+
+        try:
+            from ffpyplayer.player import MediaPlayer
+        except ImportError:
+            print("Intro video skipped: install ffpyplayer with `py -3.13 -m pip install ffpyplayer`.")
+            return
+
+        player = None
+        old_size = self.win_size
+        try:
+            # ffpyplayer decodes both the video and its audio track.
+            player = MediaPlayer(
+                video_path,
+                ff_opts={"sync": "audio", "out_fmt": "rgb24"},
+                loglevel="quiet"
+            )
+            player.set_pause(False)
+
+            display_info = pygame.display.Info()
+            sw = display_info.current_w or old_size[0]
+            sh = display_info.current_h or old_size[1]
+            video_screen = pygame.display.set_mode((sw, sh), pygame.FULLSCREEN)
+            pygame.display.set_caption(APP_TITLE)
+            frame_clock = pygame.time.Clock()
+            running = True
+
+            while running:
+                for event in pygame.event.get():
+                    if event.type == pygame.QUIT:
+                        self.quit()
+                    if event.type == pygame.KEYDOWN and event.key in (
+                        pygame.K_ESCAPE, pygame.K_SPACE, pygame.K_RETURN, pygame.K_KP_ENTER
+                    ):
+                        running = False
+                    elif event.type == pygame.MOUSEBUTTONDOWN:
+                        running = False
+
+                if not running:
+                    break
+
+                frame, delay = player.get_frame()
+                if delay == "eof":
+                    break
+
+                if frame is not None:
+                    image, _timestamp = frame
+                    fw, fh = image.get_size()
+                    if fw > 0 and fh > 0:
+                        pixels = image.to_bytearray()[0]
+                        frame_surface = pygame.image.frombuffer(pixels, (fw, fh), "RGB")
+
+                        # Cover the screen without stretching; crop the overflow at the edges.
+                        scale = max(sw / fw, sh / fh)
+                        out_w = max(1, int(round(fw * scale)))
+                        out_h = max(1, int(round(fh * scale)))
+                        if (out_w, out_h) != (fw, fh):
+                            frame_surface = pygame.transform.smoothscale(frame_surface, (out_w, out_h))
+
+                        video_screen.fill((0, 0, 0))
+                        video_screen.blit(frame_surface, ((sw - out_w) // 2, (sh - out_h) // 2))
+                        pygame.display.flip()
+
+                # Keep the event loop responsive while ffpyplayer feeds audio/video.
+                if isinstance(delay, (int, float)) and delay > 0:
+                    pygame.time.wait(min(20, max(1, int(delay * 1000))))
+                else:
+                    frame_clock.tick(120)
+        except (pygame.error, OSError, RuntimeError, ValueError) as err:
+            print(f"Intro video playback failed: {err}")
+        finally:
+            if player is not None:
+                player.close_player()
+            self.win_size = old_size
+            self.apply_display()
 
     @property
     def show_info(self):
