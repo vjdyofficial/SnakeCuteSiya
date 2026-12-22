@@ -39,4 +39,4 @@ Name: "{autoprograms}\VJDY Official\Snake Cute Siya"; Filename: "{app}\{#MyAppEx
 Name: "{autodesktop}\Snake Cute Siya"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Tasks: desktopicon; Comment: "Snake Cute Siya - A cute and fun Snake game inspired from a classic Google Snake."
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "Launch Snake Cute siya"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Description: "Open mo na ang Snake Cute siya"; Flags: nowait postinstall skipifsilent
